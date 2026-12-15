@@ -1,0 +1,13 @@
+import type { Focus } from '../types'
+export interface Habit { id: string; area: Focus; name: string; levels: [string, string, string]; why: string; evidence: string }
+export const habits: Habit[] = [
+  { id: 'walk', area: 'recovery', name: 'A walk after a meal', levels: ['Walk 5 minutes after one meal', 'Walk 10 minutes after one meal', 'Walk 10 minutes after two meals'], why: 'Light walking lowers blood sugar after eating, and regular walking helped stop back pain returning.', evidence: 'sitting' },
+  { id: 'protein', area: 'nutrition', name: 'Protein at breakfast', levels: ['Add one protein food to breakfast 3 days a week', 'Have a protein food at breakfast', 'Have a protein food at breakfast and lunch'], why: 'Enough protein supports the muscle you build in the gym.', evidence: 'protein' },
+  { id: 'veg', area: 'nutrition', name: 'One more portion of veg', levels: ['Add a handful of veg to one meal', 'Veg at two meals', 'Veg at two meals plus two pieces of fruit'], why: 'More fruit and vegetables is linked with lower disease risk, up to about 800 g a day.', evidence: 'fruitveg' },
+  { id: 'fibre', area: 'nutrition', name: 'Swap in whole grains or beans', levels: ['One whole-grain or bean swap', 'Two swaps today', 'Whole grains or beans at every main meal'], why: 'Higher fibre intake is linked with lower risk of several long-term diseases.', evidence: 'fiber' },
+  { id: 'bedtime', area: 'recovery', name: 'A steady bedtime', levels: ['In bed within an hour of your usual time', 'In bed within 30 minutes of your usual time', 'Steady bedtime and no phone for the last hour'], why: 'Regular sleep times make it easier to fall asleep.', evidence: 'sleep-tips' },
+  { id: 'caffeine', area: 'recovery', name: 'Earlier last coffee', levels: ['No caffeine after 4 pm', 'No caffeine after 2 pm', 'Last caffeine 9 hours before bed'], why: 'Caffeine late in the day cuts sleep, even when you do not notice.', evidence: 'caffeine-sleep' },
+  { id: 'breathe', area: 'recovery', name: 'Slow breathing', levels: ['2 minutes of slow breathing', '5 minutes of slow breathing', '5 minutes, morning and evening'], why: 'Breathing exercises lowered self-reported stress in trials.', evidence: 'breath' },
+  { id: 'breaks', area: 'mobility', name: 'Break up sitting', levels: ['Stand and walk for 2 minutes, twice', 'A 2-minute walk every 2 hours of sitting', 'A 2-minute walk every hour of sitting'], why: 'Short walking breaks beat standing still for blood sugar, and give a stiff back a change of position.', evidence: 'sitting' },
+]
+export const habit = (id: string) => habits.find(h => h.id === id) ?? habits[0]
