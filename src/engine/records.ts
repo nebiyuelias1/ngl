@@ -1,5 +1,5 @@
 import { ex } from '../data/exercises'
-import type { Entry, History, Muscle, Session } from '../types'
+import type { Entry, History, Muscle, Session, Plan } from '../types'
 import { addDays } from './dates'
 import { gymSessions } from './progression'
 
@@ -42,9 +42,21 @@ export function lifts(h: History, id: string) {
   return gymSessions(h).flatMap(s => s.entries.filter(e => e.ex === id && !e.eased).map(e => ({ date: s.date, value: bestE1rm(e) }))).filter(p => p.value > 0)
 }
 
+/** Sets per muscle the plan gives in a normal week. Helping muscles count as half a set. */
+export function plannedSets(p: Plan): Record<Muscle, number> {
+  const out = { quads: 0, hamstrings: 0, glutes: 0, calves: 0, chest: 0, back: 0, shoulders: 0, biceps: 0, triceps: 0, adductors: 0, core: 0 } as Record<Muscle, number>
+  const times = p.gymDays.length / p.routines.length
+  for (const r of p.routines) for (const i of r.items) {
+    const x = ex(i.ex)
+    x.muscles.forEach(m => { out[m] += i.sets * times })
+    x.also?.forEach(m => { out[m] += (i.sets * times) / 2 })
+  }
+  return out
+}
+
 /** Sets per muscle in the 7 days from `from`. Helping muscles count as half a set. */
 export function weeklySets(h: History, from: string): Record<Muscle, number> {
-  const out = { quads: 0, hamstrings: 0, glutes: 0, calves: 0, chest: 0, back: 0, shoulders: 0, arms: 0, core: 0 } as Record<Muscle, number>
+  const out = { quads: 0, hamstrings: 0, glutes: 0, calves: 0, chest: 0, back: 0, shoulders: 0, biceps: 0, triceps: 0, adductors: 0, core: 0 } as Record<Muscle, number>
   const to = addDays(from, 7)
   for (const s of gymSessions(h)) if (s.date >= from && s.date < to) for (const e of s.entries) {
     const x = ex(e.ex), n = done(e).length

@@ -4,6 +4,8 @@ import { evidence } from '../src/data/evidence'
 import { ex, exercises } from '../src/data/exercises'
 import { habits } from '../src/data/habits'
 import { lessons, matchSets, myths } from '../src/data/lessons'
+import { matches } from '../src/data/find'
+import { plannedSets } from '../src/engine/records'
 import { rotation, startingPlan, threeDay, twoDay } from '../src/data/programs'
 import { swapFor } from '../src/engine/aches'
 import { buildGym, estimateMinutes, modeOf, nextRoutine, phase } from '../src/engine/daily'
@@ -64,6 +66,17 @@ describe('content', () => {
     }
     for (const m of myths) expect(evidence[m.ev]).toBeTruthy()
     for (const m of matchSets) { expect(evidence[m.ev]).toBeTruthy(); expect(new Set(m.pairs.map(p => p[1])).size).toBe(m.pairs.length) }
+  })
+  it('finds exercises by words in any order, and by other names', () => {
+    const find = (q: string) => exercises.filter(e => matches(e, q)).map(e => e.id)
+    expect(find('seated row')).toEqual(expect.arrayContaining(['cable-row', 'machine-row'])); expect(find('pec deck')).toContain('pec-deck'); expect(find('pullups')).toContain('pull-up'); expect(find('tricep')).toContain('triceps-pushdown'); expect(find('upper chest')).toContain('incline-db-press'); expect(find('zzz')).toEqual([])
+  })
+  it('trains each big muscle on at least two days, and arms and calves every week', () => {
+    for (const [days, rs] of [[[1, 3, 5], threeDay], [[1, 4], twoDay]] as const) {
+      const on = (m: string) => rs.filter(r => r.items.some(i => [...ex(i.ex).muscles, ...(ex(i.ex).also ?? [])].includes(m as never))).length
+      for (const m of ['quads', 'hamstrings', 'glutes', 'back', 'shoulders', 'biceps', 'triceps']) expect(on(m), `${days.length} days ${m}`).toBeGreaterThanOrEqual(2)
+      const s = plannedSets(startingPlan(D, { gymDays: [...days], routines: rs })); for (const m of ['chest', 'calves', 'biceps', 'triceps'] as const) expect(s[m], m).toBeGreaterThanOrEqual(2)
+    }
   })
   it('keeps every gym day inside 45 minutes', () => {
     for (const r of [...threeDay, ...twoDay]) expect(estimateMinutes(r.items), r.id).toBeLessThanOrEqual(45)

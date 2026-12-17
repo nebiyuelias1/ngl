@@ -60,3 +60,32 @@ Every exercise has a main and a backup video. To change one, edit its ID in `src
 | Slow mountain climber | [W10 Personal Training Gym](https://youtu.be/7LmA4zSitc4) | [Well+Good](https://youtu.be/cnyTQDSE884) |
 | Kettlebell swing | [Men's Health](https://youtu.be/YSxHifyI6s8) | [Well+Good](https://youtu.be/sSESeQAir2M) |
 | Rowing machine | [Concept2](https://youtu.be/4zWu1yuJ0_g) | [PureGym](https://youtu.be/6_eLpWiNijE) |
+| Incline dumbbell press | [Buff Dudes](https://youtu.be/gl8H4QLXKTo) | [Colossus Fitness](https://youtu.be/awEEyL5zGvU) |
+| Barbell bench press | [Max Euceda](https://youtu.be/lWFknlOTbyM) | [Buff Dudes](https://youtu.be/gRVjAtPip0Y) |
+| Cable chest fly | [James Harrison](https://youtu.be/PRw7ieDBLl4) | [Physique Development](https://youtu.be/4Y8QgiT2-OA) |
+| Chest fly machine | [PureGym](https://youtu.be/eGjt4lk6g34) | [Tim Bullici](https://youtu.be/Pgoz3WD2yYk) |
+| Assisted dip | [OPEX Fitness](https://youtu.be/zQ9ELqwBgAE) | [All Strong Fitness](https://youtu.be/qf2K1sGixzo) |
+| Seated machine row | [PureGym](https://youtu.be/TeFo51Q_Nsc) | [Dane Larsen](https://youtu.be/SC_Fg-fbzKQ) |
+| Barbell bent-over row | [Runna](https://youtu.be/rqTOAM8WoeM) | [Gareth Sapstead](https://youtu.be/mrTXaNht-kw) |
+| Straight-arm pulldown | [Bodybuilding.com](https://youtu.be/wcVDItawocI) | [PureGym](https://youtu.be/ey9Fv3FGrRg) |
+| Pull-up | [FitnessFAQs](https://youtu.be/XB_7En-zf_M) | [Calisthenicmovement](https://youtu.be/eGo4IYlbE5g) |
+| Machine shoulder press | [PureGym](https://youtu.be/TnhIyp4kmO8) | [Tim Bullici](https://youtu.be/BAZkFGeUy5U) |
+| Cable lateral raise | [PureGym](https://youtu.be/Z5FA9aq3L6A) | [Avid Fitness](https://youtu.be/J-6uEOkYAKM) |
+| Rear shoulder fly machine | [Gainzville Training Club](https://youtu.be/rd13vNldjzo) | [Tri Cities Gold's Gym](https://youtu.be/JL8nHvZcAK8) |
+| Dumbbell biceps curl | [Nuffield Health](https://youtu.be/cBSD6mQIPQk) | [LIVESTRONG](https://youtu.be/av7-8igSXTs) |
+| Hammer curl | [One Minute Tutorial](https://youtu.be/OPqe0kCxmR8) | [Buff Dudes Workouts](https://youtu.be/BRVDS6HVR9Q) |
+| Cable biceps curl | [TurnFit](https://youtu.be/rfRdD5PKrko) | [Fit Father Project](https://youtu.be/NFzTWp2qpiE) |
+| Triceps rope pushdown | [LIVESTRONG](https://youtu.be/kiuVA0gs3EI) | [Max Euceda](https://youtu.be/-zLyUAo1gMw) |
+| Overhead cable triceps extension | [ChadMollickDotCom](https://youtu.be/ns-RGsbzqok) | [James Harrison](https://youtu.be/MegBRxtR14I) |
+| Barbell back squat | [Max Euceda](https://youtu.be/aOzrA4FgnM0) | [Squat University](https://youtu.be/7v_V6xiA_AA) |
+| Hack squat machine | [PureGym](https://youtu.be/scs5XcsZuc8) | [Bodybuilding.com](https://youtu.be/0tn5K9NlCfo) |
+| Bulgarian split squat | [The Active Life](https://youtu.be/Fmjj7wFJWRE) | [Max Euceda](https://youtu.be/SkNsa3eBwLA) |
+| Dumbbell walking lunge | [Bobby Maximus](https://youtu.be/I34ysEkPK7w) | [Buff Dudes Workouts](https://youtu.be/Pbmj6xPo-Hw) |
+| Lying leg curl | [PureGym](https://youtu.be/QjNFk4F5dAs) | [PureGym](https://youtu.be/SbSNUXPRkc8) |
+| Trap bar deadlift | [Seriously Strong Training](https://youtu.be/a7sQPZsmxvA) | [Katie Orlic](https://youtu.be/JBMqhrqCDi8) |
+| 45-degree back extension | [Physique Development](https://youtu.be/OMb1VFQK9Tk) | [Renaissance Periodization](https://youtu.be/5_ejbGfdAQE) |
+| Hip abduction machine | [PureGym](https://youtu.be/G_8LItOiZ0Q) | [Hammer Strength](https://youtu.be/H98IP8rARy4) |
+| Hip adduction machine | [PureGym](https://youtu.be/CjAVezAggkI) | [Hammer Strength](https://youtu.be/36EB4I915sU) |
+| Seated calf raise | [PureGym](https://youtu.be/3ZRe_QpvRPg) | [The Gym In The North](https://youtu.be/pz66Bw6HJ4s) |
+| Kneeling cable crunch | [nutritioneering](https://youtu.be/b9FJ4hIK3pI) | [Live Lean TV](https://youtu.be/kc0PRn372lo) |
+| Hanging knee raise | [Runna](https://youtu.be/l7OroezzX9k) | [Đạt Đào Vũ](https://youtu.be/KNzJ3GuIpB8) |

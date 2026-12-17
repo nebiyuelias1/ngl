@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { db } from '../db'
 import { ex, exercises } from '../data/exercises'
+import { matches, muscleGroups, rank } from '../data/find'
 import { isAllowed, todayCheckin } from '../engine/aches'
 import { nextRoutine } from '../engine/daily'
 import { nextTarget, pastEntries, round, stepOf } from '../engine/progression'
@@ -68,7 +69,7 @@ function Live({ s, onDone }: { s: Session; onDone: () => void }) {
       {members.length > 1 && <p className="small muted" style={{ padding: '4px 6px 0' }}>Pair: one set of each, then rest</p>}
       {members.map(({ e, i }) => { const x = ex(e.ex), prev = pastEntries(h, e.ex, true).at(-1)?.entry.sets.filter(q => q.kind === 'normal' && q.done); let n = 0
         return <div className="card" key={`${e.ex}-${i}`}>
-          <div className="row"><button className="grow tight" style={{ gap: 2 }} aria-expanded={open === e.ex} onClick={() => setOpen(open === e.ex ? null : e.ex)}><h3>{x.name}{x.perSide ? ', each side' : ''}</h3><span className="small" style={{ color: 'var(--link)' }}>{open === e.ex ? 'Hide demo' : 'Show me how'}</span></button>{x.loaded && <button className="btn quiet sm" onClick={() => setCalc(i)}>Calc</button>}<button className="icon" style={{ marginRight: -10 }} aria-label={`Options for ${x.name}`} onClick={() => setMenu(i)}><Icon n="more" /></button></div>
+          <div className="row"><button className="grow tight" style={{ gap: 2 }} aria-expanded={open === e.ex} onClick={() => setOpen(open === e.ex ? null : e.ex)}><h3>{x.name}{x.perSide ? ', each side' : ''}</h3><span className="small" style={{ color: 'var(--link)' }}>{open === e.ex ? 'Hide demo' : 'Show me how'}</span>{x.part && <span className="small muted">{x.part}</span>}</button>{x.loaded && <button className="btn quiet sm" onClick={() => setCalc(i)}>Calc</button>}<button className="icon" style={{ marginRight: -10 }} aria-label={`Options for ${x.name}`} onClick={() => setMenu(i)}><Icon n="more" /></button></div>
           {open === e.ex && <div className="stack"><Video id={e.ex} /><ul className="cues small">{x.cues.map(q => <li key={q}>{q}</li>)}</ul></div>}
           {e.why && <p className="small muted">{e.why}</p>}{notes[e.ex] && <p className="tag" style={{ justifySelf: 'start' }}>{notes[e.ex]}</p>}
           <table className="sets"><thead><tr><th style={{ width: 40 }}>Set</th><th>Last</th>{x.loaded && <th>{u}{x.perHand ? ' each' : ''}</th>}<th>{unitOf(x)}</th><th style={{ width: 52 }}>Left</th><th style={{ width: 54 }}><span className="sr">Done</span></th></tr></thead><tbody>
@@ -107,10 +108,10 @@ function Menu({ s, i, onClose, edit, onSwap, note }: { s: Session; i: number; on
 }
 
 export function ExercisePicker({ like, allow, onPick }: { like?: string; allow: (x: Exercise) => boolean; onPick: (id: string) => void }) {
-  const [q, setQ] = useState(''), base = like ? ex(like) : null
+  const [q, setQ] = useState(''), [g, setG] = useState(''), base = like ? ex(like) : null
   const score = (x: Exercise) => base ? (x.pattern === base.pattern ? 2 : 0) + (x.muscles[0] === base.muscles[0] ? 1 : 0) : 0
-  const list = exercises.filter(x => !['stretch', 'mobility', 'cardio'].includes(x.pattern) && allow(x) && x.id !== like && x.name.toLowerCase().includes(q.trim().toLowerCase())).sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name))
-  return <><input className="field" type="search" aria-label="Search exercises" placeholder="Search exercises" value={q} onChange={e => setQ(e.target.value)} /><div className="card list" style={{ gap: 0 }}>{list.map(x => <button key={x.id} onClick={() => onPick(x.id)} className="row"><span className="grow"><strong>{x.name}</strong><br /><span className="small muted">{x.equip}, {x.muscles.join(' and ')}</span></span>{base && score(x) === 3 && <span className="tag">Similar</span>}</button>)}{!list.length && <p className="muted">Nothing matches.</p>}</div></>
+  const list = exercises.filter(x => !['stretch', 'mobility', 'cardio'].includes(x.pattern) && allow(x) && x.id !== like && (q.trim() ? matches(x, q) : !g || muscleGroups.find(m => m[0] === g)![1](x))).sort((a, b) => (q.trim() ? rank(b, q) - rank(a, q) : 0) || score(b) - score(a) || a.name.localeCompare(b.name))
+  return <><input className="field" type="search" aria-label="Search exercises" placeholder="Search exercises" value={q}  onChange={e => setQ(e.target.value)} />{!q.trim() && <div className="scroll">{muscleGroups.map(([n]) => <button key={n} className="chip" aria-pressed={g === n} onClick={() => setG(g === n ? '' : n)}>{n}</button>)}</div>}<div className="card list" style={{ gap: 0 }}>{list.map(x => <button key={x.id} onClick={() => onPick(x.id)} className="row"><span className="grow"><strong>{x.name}</strong><br /><span className="small muted">{x.equip}, {(x.part ?? x.muscles.join(' and ')).toLowerCase()}</span></span>{base && score(x) === 3 && <span className="tag">Similar</span>}</button>)}{!list.length && <p className="muted">Nothing matches.</p>}</div></>
 }
 
 /** Warm-up sets and, for barbells, the plates for each side. */

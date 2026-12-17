@@ -7,8 +7,11 @@ import { blockWeek, dayKind, effortCue, estimateMinutes, GYM_LIMIT, nextRoutine,
 import { addDays, dayNames, pretty, weekday, weekStart } from '../engine/dates'
 import { focusNames, goalNames } from '../engine/focus'
 import { activeMinutes } from '../engine/weekly'
-import type { Focus, Routine, RoutineItem } from '../types'
-import { go, Icon, Sheet, useAppState } from '../ui/common'
+import type { Focus, Muscle, Routine, RoutineItem } from '../types'
+import { go, Icon, Sheet, Source, useAppState } from '../ui/common'
+import { PROGRAM, routinesFor } from '../data/programs'
+import { plannedSets } from '../engine/records'
+import { Bars } from '../ui/Charts'
 import { ExercisePicker } from './Gym'
 import { TestSheet } from './Progress'
 import type { Tone } from '../ui/Art'
@@ -27,7 +30,8 @@ export function PlanPage() {
     <section className="card"><div className="row"><span className="grow"><h3>Focus: {focusNames[plan.focus]}</h3><span className="muted small">Then {focusNames[plan.second].toLowerCase()}. Everything else is maintained.</span></span><button className="btn quiet sm" onClick={() => setSheet('focus')}>Change</button></div>
       <div className="row between small"><span>Activity this week</span><span className="num">{mins.equivalent} of 150 min</span></div><div className="bar"><i style={{ width: `${Math.min(100, mins.equivalent / 1.5)}%`, background: 'var(--run)' }} /></div><p className="small muted">Moderate minutes. Running counts double because it is usually vigorous.</p></section>
 
-    <h2 className="section">Gym sessions</h2>{plan.routines.map(r => <section className="card" key={r.id}><div className="row"><span className="grow"><h3>{r.name}</h3><span className="muted small">{r.focus}, about {estimateMinutes(r.items)} min</span></span><button className="btn quiet sm" onClick={() => setEdit(r.id)}>Edit</button></div><p className="small">{r.items.map(i => ex(i.ex).name).join(', ')}</p></section>)}
+    <h2 className="section">Gym sessions</h2><UpgradeCard />
+    <section className="card"><h3>Sets per muscle in a planned week</h3><Bars mark={10} markLabel="10 sets, where muscle growth was enhanced (ACSM 2026)" data={(Object.entries(plannedSets(plan)) as [Muscle, number][]).filter(([m, v]) => v > 0 || m !== 'adductors').map(([m, v]) => ({ label: m[0].toUpperCase() + m.slice(1), value: v }))} /><details><summary>Why not one muscle per day?</summary><div className="stack" style={{ paddingTop: 8 }}><p className="small">What counts most is the work each muscle gets in a week. With 2 or 3 gym days, training a muscle on only one of them means missing that day skips it for the whole week. So each day has its own emphasis and the big muscles come up more than once.</p><Source id="split" /><Source id="vary" /></div></details></section>{plan.routines.map(r => <section className="card" key={r.id}><div className="row"><span className="grow"><h3>{r.name}</h3><span className="muted small">{r.focus}, about {estimateMinutes(r.items)} min</span></span><button className="btn quiet sm" onClick={() => setEdit(r.id)}>Edit</button></div><p className="small">{r.items.map(i => ex(i.ex).name).join(', ')}</p></section>)}
 
     <h2 className="section">Circuits</h2><p className="muted small" style={{ marginTop: -8 }}>For busy days, variety or a finisher. They add to your lifting rather than replace it.</p><div className="tiles">{circuits.map(c => <button key={c.id} className="tile tight" onClick={() => go(`/circuit/${c.id}`)}><span className={`blob t-${c.type === 'Recovery' ? 'move' : c.type === 'Strength' ? 'gym' : 'run'}`}><Icon n="play" /></span><h3>{c.name}</h3><span className="small muted">{Math.round((c.stations.length * c.rounds * (c.work + c.rest)) / 60)} min, {c.type.toLowerCase()}{c.gym ? '' : ', no gym'}</span></button>)}</div>
 
@@ -37,6 +41,15 @@ export function PlanPage() {
     {sheet === 'undo' && <Sheet title="Undo this change?" onClose={() => setSheet(null)}><ul className="cues">{version.notes.map(n => <li key={n}>{n}</li>)}</ul><p className="muted small">Made on {pretty(version.date)}. Your logged training stays.</p><button className="btn wide" onClick={async () => { await undoPlan(); setSheet(null) }}>Undo</button></Sheet>}
     {sheet === 'focus' && <Sheet title="Choose your focus" onClose={() => setSheet(null)}>{(Object.keys(focusNames) as Focus[]).map(f => <button key={f} className={`opt ${f === plan.focus ? 'right' : ''}`} onClick={async () => { await savePlan({ ...plan, focus: f, second: f === plan.second ? plan.focus : plan.second, focusPinned: true }, [`Focus set to ${focusNames[f]}`]); setSheet(null) }}><strong>{focusNames[f]}</strong><br /><span className="small">{{ mobility: 'Trunk control and stretching come first.', strength: 'Extra sets on main lifts in building weeks.', cardio: 'Longer runs, and faster minutes when you are ready.', nutrition: 'Food lessons and habits come first.', recovery: 'Sleep and stress lessons and habits come first.' }[f]}</span></button>)}{plan.focusPinned ? <button className="btn quiet wide" onClick={async () => { await savePlan({ ...plan, focusPinned: false }, ['Focus follows your progress again']); setSheet(null) }}>Let the app choose again</button> : <p className="small muted">The app will keep your choice until you hand it back.</p>}</Sheet>}
   </main>
+}
+
+/** Offers the newer built-in sessions to anyone whose plan was made before them. */
+export function UpgradeCard() {
+  const { plan } = useAppState(), [open, setOpen] = useState(false), next = routinesFor(plan.gymDays.length)
+  if ((plan.program ?? 1) >= PROGRAM) return null
+  return <><button className="card row" style={{ display: 'flex' }} onClick={() => setOpen(true)}><span className="blob t-gym"><Icon n="plus" /></span><span className="grow"><h3>Fuller gym sessions are ready</h3><span className="muted small">More muscles in each session, including arms and side shoulders.</span></span><Icon n="arrow" /></button>
+    {open && <Sheet title="Fuller gym sessions" onClose={() => setOpen(false)}>{next.map(r => <section className="card" key={r.id}><h3>{r.name}</h3><p className="small muted">{r.focus}, about {estimateMinutes(r.items)} min</p><p className="small">{r.items.map(i => ex(i.ex).name).join(', ')}</p></section>)}<p className="small muted">This replaces your current gym sessions, including any edits. Your logged training stays, and you can undo it from Plan.</p>
+      <button className="btn wide" onClick={async () => { await savePlan({ ...plan, routines: next, program: PROGRAM }, ['Switched to the fuller gym sessions']); setOpen(false) }}>Use these sessions</button><button className="btn quiet wide" onClick={async () => { await savePlan({ ...plan, program: PROGRAM }, ['Kept your own gym sessions']); setOpen(false) }}>Keep mine</button></Sheet>}</>
 }
 
 /** Drag by the handle, or focus it and use the arrow keys. */

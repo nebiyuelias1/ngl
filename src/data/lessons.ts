@@ -434,6 +434,8 @@ export const myths: Myth[] = [
   { text: 'Every set must go to failure to build strength.', fact: false, why: 'Training to failure did not consistently help.', ev: 'acsm' },
   { text: 'Cardio destroys your muscle gains.', fact: false, why: 'Muscle size and maximal strength were not reduced.', ev: 'concurrent' },
   { text: 'Heavy lifting can make runners faster.', fact: true, why: 'High-load training improved running performance.', ev: 'runner-strength' },
+  { text: 'Giving each muscle its own day builds more than full-body sessions.', fact: false, why: 'With the same weekly work, results were similar in 14 studies.', ev: 'split' },
+  { text: 'Using different exercises for a muscle can help more parts of it grow.', fact: true, why: 'In one 12-week trial, varied leg training grew all four parts of the front thigh.', ev: 'vary' },
   { text: 'You need 10,000 steps a day to benefit.', fact: false, why: 'About 7,000 was already linked with clear benefits.', ev: 'steps' },
   { text: 'One much longer run can raise your injury risk.', fact: true, why: 'Going over 10% past your recent longest run raised it.', ev: 'run-spike' },
   { text: 'A cool-down prevents soreness.', fact: false, why: 'Most evidence says it does not.', ev: 'cooldown' },

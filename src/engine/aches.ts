@@ -20,7 +20,7 @@ export const needsEasing = (e: Exercise, aches: Ache[]) => aches.some(a => a.lev
 const related: Record<Pattern, Pattern[]> = {
   squat: ['squat', 'lunge', 'hinge'], lunge: ['lunge', 'squat', 'hinge'], hinge: ['hinge', 'core'],
   hpush: ['hpush', 'vpush', 'core'], vpush: ['vpush', 'hpush', 'core'], hpull: ['hpull', 'vpull', 'core'], vpull: ['vpull', 'hpull', 'core'],
-  calf: ['calf', 'core'], carry: ['carry', 'core'], core: ['core'], stretch: ['stretch', 'mobility'], mobility: ['mobility', 'core'], cardio: ['cardio', 'core'],
+  curl: ['curl', 'core'], triceps: ['triceps', 'core'], hip: ['hip', 'core'], calf: ['calf', 'core'], carry: ['carry', 'core'], core: ['core'], stretch: ['stretch', 'mobility'], mobility: ['mobility', 'core'], cardio: ['cardio', 'core'],
 }
 
 /** Find the closest exercise that respects today's aches. */

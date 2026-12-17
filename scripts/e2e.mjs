@@ -59,7 +59,7 @@ await step('games', async () => {
   await btn('Finish').click(); await see('match ends', 'More to learn')
 })
 await step('flow', async () => {
-  await go('/mobility'); await shot('24-mobility'); await btn('Start').click(); await p.waitForTimeout(1500); await shot('25-flow-ready', false); await p.waitForTimeout(6000); await see('work phase starts', /^Go$/); await shot('26-flow-work', false); await wide('flow')
+  await go('/mobility'); await shot('24-mobility'); await btn('Start').click(); await p.waitForTimeout(8000); ok('clock waits while you watch the demo', await btn('I’m ready').count() === 1 && await p.locator('.clock').count() === 0); await shot('25-flow-ready', false); await btn('I’m ready').click(); await p.waitForTimeout(5600); await see('work phase starts', /^Go$/); await shot('26-flow-work', false); await wide('flow')
   await btn('Pause').click(); const t = await p.locator('.clock').innerText(); await p.waitForTimeout(1500); ok('pause holds', t === await p.locator('.clock').innerText()); await btn('Go on').click()
   await btn('End session').click(); await p.getByRole('dialog').getByRole('button', { name: 'End session' }).click(); await see('early stop is not counted', 'Stopped early.'); await btn('Done').click()
   for (const c of ['anchor', 'keystone', 'spark']) { await go('/circuit/' + c); ok(`circuit ${c} opens`, await btn('Start').count() === 1) } await shot('27-circuit')
@@ -71,7 +71,7 @@ await step('plan', async () => {
   const h0 = await btn(/^Move /).nth(0).boundingBox(), h2 = await btn(/^Move /).nth(2).boundingBox(); await p.mouse.move(h0.x + 10, h0.y + 10); await p.mouse.down(); await p.mouse.move(h2.x + 10, h2.y + 14, { steps: 8 }); await p.mouse.up(); ok('reorder by drag', (await names())[2] === c[0])
   await btn('Save changes').click(); await btn(/Undo the last plan change/).click(); await btn('Undo').last().click(); await p.waitForTimeout(300); await btn('Edit').first().click(); ok('undo restores order', (await names()).join() === a.join()); await btn('Close').click()
   await p.getByRole('button',{name:'Change',exact:true}).click(); await shot('30-focus', false); await btn('Close').click(); await btn(/Test yourself/).click(); await p.getByLabel('Distance in cm').fill('12'); await btn('Save results').click()
-  await go('/library'); await p.waitForTimeout(900); await shot('31-library', false); await go('/exercise/goblet-squat'); await p.waitForTimeout(600); await shot('32-exercise')
+  await go('/library'); await p.waitForTimeout(900); await shot('31-library', false); await p.getByRole('searchbox').fill('seated row'); await see('search finds the seated row', 'Seated cable row'); await shot('31b-search', false); await go('/exercise/goblet-squat'); await p.waitForTimeout(600); await shot('32-exercise')
 })
 await step('review', async () => { await go('/review/week'); await shot('33-week'); await wide('week'); await p.locator('main > .btn').last().click(); await p.waitForTimeout(300); await go('/review/block'); await shot('34-block') })
 await step('progress', async () => { await go('/progress'); await p.waitForTimeout(300); await shot('35-progress'); await wide('progress') })

@@ -4,18 +4,18 @@ import { circuits } from '../data/circuits'
 import { ex } from '../data/exercises'
 import { acheAverage, GENTLE, LIGHTER, swapFor, todayCheckin, worst } from '../engine/aches'
 import { toDay } from '../engine/dates'
-import { buildMobility, buildRecovery, GET_READY, mobilityVariant, type Step } from '../engine/mobility'
+import { buildMobility, buildRecovery, mobilityVariant, readyFor, type Step } from '../engine/mobility'
 import { streak, XP } from '../engine/rewards'
 import type { SessionType } from '../types'
 import { Art, type Tone } from '../ui/Art'
-import { clock, go, Icon, Top, useAppState, useNow } from '../ui/common'
+import { clock, go, Icon, Seg, Top, useAppState, useNow } from '../ui/common'
 import { beep, buzz, unlockSound, useWakeLock } from '../ui/device'
 import { Video } from '../ui/Video'
 
 interface Phase { kind: 'ready' | 'work' | 'rest'; ex: string; side?: string; seconds: number; part: string }
 interface Info { type: SessionType; ref: string; name: string; about: string; tone: Tone; notes: string[] }
 
-const fromSteps = (s: Step[]): Phase[] => s.flatMap(x => [{ kind: 'ready', ex: x.ex, side: x.side, seconds: GET_READY, part: x.part }, { kind: 'work', ex: x.ex, side: x.side, seconds: x.seconds, part: x.part }] as Phase[])
+const fromSteps = (s: Step[]): Phase[] => s.flatMap((x, i) => [{ kind: 'ready', ex: x.ex, side: x.side, seconds: readyFor(s, i), part: x.part }, { kind: 'work', ex: x.ex, side: x.side, seconds: x.seconds, part: x.part }] as Phase[])
 
 export function MobilityFlow() {
   const { plan, h } = useAppState(), [fixed] = useState(() => ({ p: fromSteps(buildMobility(plan, h)), v: mobilityVariant(h) }))
@@ -44,11 +44,12 @@ export function CircuitFlow({ id }: { id: string }) {
 
 function Flow({ phases, info }: { phases: Phase[]; info: Info }) {
   const { settings, h } = useAppState()
-  const [i, setI] = useState(-1), [end, setEnd] = useState(0), [held, setHeld] = useState<number | null>(null), [saved, setSaved] = useState<'full' | 'part' | null>(null), [leaving, setLeaving] = useState(false)
+  const [i, setI] = useState(-1), [end, setEnd] = useState(0), [held, setHeld] = useState<number | null>(null), [saved, setSaved] = useState<'full' | 'part' | null>(null), [leaving, setLeaving] = useState(false), [waiting, setWaiting] = useState(false)
+  const wait = settings.demos !== 'auto'
   const done = useRef<Set<number>>(new Set()), saving = useRef(false), lastBeep = useRef('')
   const running = i >= 0 && !saved, now = useNow(100, running && held == null), p = phases[i]
   const left = !p ? 0 : held ?? Math.max(0, (end - now) / 1000)
-  useWakeLock(running && held == null)
+  useWakeLock(running && (held == null || waiting))
   const total = useMemo(() => phases.reduce((n, x) => n + x.seconds, 0), [phases])
 
   const save = async () => {
@@ -60,8 +61,16 @@ function Flow({ phases, info }: { phases: Phase[]; info: Info }) {
     if (ok) await db.sessions.add({ date: toDay(new Date()), type: info.type, ref: info.ref, name: info.name, status: 'done', startedAt: Date.now() - total * 1000, finishedAt: Date.now(), seconds: Math.round(total * work / all), entries: [], holds })
     setSaved(ok ? 'full' : 'part'); setLeaving(false)
   }
-  const jump = (k: number, from = Date.now()) => { if (k >= phases.length) { void save(); return } const t = Math.max(0, k); setI(t); if (held == null) setEnd(from + phases[t].seconds * 1000); else setHeld(phases[t].seconds) }
-  const pause = () => { if (held == null) setHeld(left); else { unlockSound(); setEnd(Date.now() + held * 1000); setHeld(null) } }
+  /* The first time an exercise comes up, the clock stops until you have watched the demo and say you are ready. */
+  const isNew = (k: number) => phases[k].kind !== 'work' && phases.findIndex(x => x.ex === phases[k].ex) === k
+  const jump = (k: number, from = Date.now()) => {
+    if (k >= phases.length) { void save(); return }
+    const t = Math.max(0, k); setI(t)
+    if (wait && isNew(t)) { setWaiting(true); setHeld(Math.min(5, phases[t].seconds)); return }
+    if (held == null || waiting) { setHeld(null); setEnd(from + phases[t].seconds * 1000) } else setHeld(phases[t].seconds)
+    setWaiting(false)
+  }
+  const pause = () => { if (held == null) setHeld(left); else { unlockSound(); setWaiting(false); setEnd(Date.now() + held * 1000); setHeld(null) } }
 
   /* The next phase starts from when this one should have ended, so small delays never add up. */
   useEffect(() => {
@@ -79,6 +88,7 @@ function Flow({ phases, info }: { phases: Phase[]; info: Info }) {
   if (saved) return <main className="app full stack"><section className={`hero t-${info.tone}`} style={{ minHeight: 340, alignContent: 'end' }}><Art t={info.tone} /><h1>{saved === 'full' ? 'Nice and loose.' : 'Stopped early.'}</h1><p>{saved === 'full' ? `${info.name} is done. +${XP[info.type]} XP, and your streak is ${streak(h).days}.` : 'Less than half was finished, so this one is not counted. No harm done.'}</p></section><button className="btn wide" onClick={() => go('/')}>Done</button></main>
   if (i < 0) { const list = [...new Map(phases.filter(x => x.kind === 'work').map(x => [x.ex, x])).values()]
     return <main className="app full stack"><Top title="" /><section className={`hero t-${info.tone}`}><Art t={info.tone} /><div className="tight"><p>{Math.round(total / 60)} min</p><h1>{info.name}</h1></div><p>{info.about}</p><button className="btn wide" onClick={() => { unlockSound(); jump(0) }}>Start</button></section>
+      <section className="card"><h3>Demo videos</h3><Seg label="Demo videos" value={wait ? 'wait' : 'auto'} onChange={demos => db.settings.update('me', { demos })} options={[['wait', 'Wait for me'], ['auto', 'Keep moving']]} /><p className="small muted">{wait ? 'The clock stops at each new exercise until you tap I’m ready. Watching adds to the time above.' : 'Runs hands-free, with a few seconds to get into position.'}</p></section>
       <section className="card"><ul className="cues">{info.notes.map(n => <li key={n}>{n}</li>)}</ul></section>
       <section className="card list" style={{ gap: 0 }}>{list.map(x => <a key={x.ex} href={`#/exercise/${x.ex}`} className="row" style={{ color: 'inherit', textDecoration: 'none' }}><span className="grow">{ex(x.ex).name}</span><span className="muted num">{x.seconds} s{ex(x.ex).perSide && info.type !== 'circuit' ? ' each side' : ''}</span></a>)}</section></main> }
 
@@ -87,10 +97,10 @@ function Flow({ phases, info }: { phases: Phase[]; info: Info }) {
   return <div className={`flowbg t-${p.kind === 'work' ? info.tone : 'rest'}`}><main className="app full flow">
     <header className="stack" style={{ gap: 10 }}><div className="row between"><button className="icon" aria-label="End session" onClick={() => { if (held == null) pause(); setLeaving(true) }}><Icon n="close" /></button><span>{p.part}</span><span className="num">{clock(total - before - (p.seconds - left))}</span></div><div className="bar"><i style={{ width: `${((before + p.seconds - left) / total) * 100}%` }} /></div></header>
     <Video key={p.ex} id={p.ex} auto />
-    <div className="tight" style={{ justifyItems: 'center', textAlign: 'center' }}><p>{p.kind === 'work' ? 'Go' : p.kind === 'rest' ? 'Rest. Coming up' : 'Get ready'}</p><h1 style={{ maxWidth: 'none', fontSize: 32 }}>{e.name}</h1>{p.side && <p><strong>{p.side === 'Left' || p.side === 'Right' ? `${p.side} side` : p.side}</strong></p>}</div>
-    <div className="clock" role="timer" aria-label="Time left">{Math.ceil(left)}</div>
-    <div className="stack"><p className="small" style={{ textAlign: 'center', minHeight: 42 }}>{p.kind === 'work' && next ? `Next: ${ex(next.ex).name}${next.side === 'Left' || next.side === 'Right' ? `, ${next.side.toLowerCase()}` : ''}` : e.cues[0]}</p>
-      <div className="row" style={{ justifyContent: 'center', gap: 18 }}><button className="icon" aria-label="Previous" onClick={prevWork}><Icon n="prev" size={30} /></button><button className="btn" style={{ width: 150, minHeight: 62 }} onClick={pause}><Icon n={held == null ? 'pause' : 'play'} />{held == null ? 'Pause' : 'Go on'}</button><button className="icon" aria-label="Skip" onClick={() => jump(i + 1)}><Icon n="next" size={30} /></button></div></div>
-    {leaving && <div className="back"><div className="sheet" role="dialog" aria-modal="true" aria-label="End session" style={{ color: 'var(--ink)' }}><h2>End here?</h2><p>It counts if you finished at least half.</p><button className="btn wide" style={{ background: 'var(--accent)', color: 'var(--on-accent)' }} onClick={() => { setLeaving(false); pause() }}>Keep going</button><button className="btn quiet wide" style={{ background: 'var(--sunk)', color: 'var(--ink)' }} onClick={save}>End session</button></div></div>}
+    <div className="tight" style={{ justifyItems: 'center', textAlign: 'center' }}><p>{waiting ? 'Watch first. The clock is stopped.' : p.kind === 'work' ? 'Go' : p.kind === 'rest' ? 'Rest. Coming up' : 'Get ready'}</p><h1 style={{ maxWidth: 'none', fontSize: 32 }}>{e.name}</h1>{p.side && <p><strong>{p.side === 'Left' || p.side === 'Right' ? `${p.side} side` : p.side}</strong></p>}</div>
+    {waiting ? <ul className="cues" style={{ justifySelf: 'center', maxWidth: 330 }}>{e.cues.map(c => <li key={c}>{c}</li>)}</ul> : <div className="clock" role="timer" aria-label="Time left">{Math.ceil(left)}</div>}
+    <div className="stack"><p className="small" style={{ textAlign: 'center', minHeight: 42 }}>{waiting ? `Then ${phases[i + 1]?.seconds ?? 0} seconds of work.` : p.kind === 'work' && next ? `Next: ${ex(next.ex).name}${next.side === 'Left' || next.side === 'Right' ? `, ${next.side.toLowerCase()}` : ''}` : e.cues[0]}</p>
+      <div className="row" style={{ justifyContent: 'center', gap: 18 }}><button className="icon" aria-label="Previous" onClick={prevWork}><Icon n="prev" size={30} /></button><button className="btn" style={{ width: 150, minHeight: 62 }} onClick={pause}><Icon n={held == null ? 'pause' : 'play'} />{held == null ? 'Pause' : waiting ? 'I’m ready' : 'Go on'}</button><button className="icon" aria-label="Skip" onClick={() => jump(i + 1)}><Icon n="next" size={30} /></button></div></div>
+    {leaving && <div className="back"><div className="sheet" role="dialog" aria-modal="true" aria-label="End session" style={{ color: 'var(--ink)' }}><h2>End here?</h2><p>It counts if you finished at least half.</p><button className="btn wide" style={{ background: 'var(--accent)', color: 'var(--on-accent)' }} onClick={() => { setLeaving(false); if (!waiting) pause() }}>Keep going</button><button className="btn quiet wide" style={{ background: 'var(--sunk)', color: 'var(--ink)' }} onClick={save}>End session</button></div></div>}
   </main></div>
 }

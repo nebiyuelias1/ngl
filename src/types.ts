@@ -1,10 +1,10 @@
 export type Area = 'back' | 'neck' | 'shoulder' | 'elbow' | 'wrist' | 'hip' | 'knee' | 'ankle'
 export type Focus = 'mobility' | 'strength' | 'cardio' | 'nutrition' | 'recovery'
 export type Goal = 'stronger' | 'fitter' | 'looser'
-export type Muscle = 'quads' | 'hamstrings' | 'glutes' | 'calves' | 'chest' | 'back' | 'shoulders' | 'arms' | 'core'
+export type Muscle = 'quads' | 'hamstrings' | 'glutes' | 'calves' | 'chest' | 'back' | 'shoulders' | 'biceps' | 'triceps' | 'adductors' | 'core'
 export type Pattern =
   | 'squat' | 'lunge' | 'hinge' | 'hpush' | 'vpush' | 'hpull' | 'vpull'
-  | 'calf' | 'core' | 'carry' | 'stretch' | 'mobility' | 'cardio'
+  | 'curl' | 'triceps' | 'hip' | 'calf' | 'core' | 'carry' | 'stretch' | 'mobility' | 'cardio'
 
 /** Local calendar day, YYYY-MM-DD. Stored when logged, so later time zone changes never move it. */
 export type Day = string
@@ -18,6 +18,10 @@ export interface Exercise {
   equip: string
   muscles: Muscle[]
   also?: Muscle[]
+  /** The part of the muscle it leans on, in plain words. */
+  part?: string
+  /** Other names to search by. */
+  aka?: string
   /** How much this asks of a body area: 1 = some, 2 = a lot. Missing = little. */
   stress: Partial<Record<Area, 1 | 2>>
   unit: 'reps' | 'time' | 'distance'
@@ -79,6 +83,8 @@ export interface GameLog { id?: number; date: Day; game: 'myth' | 'match' | 'qui
 
 export interface RunPlan { minutes: number; faster: boolean }
 export interface Plan {
+  /** Which version of the gym program the sessions come from. Missing = 1. */
+  program?: number
   block: number
   blockStart: Day
   goal: Goal
@@ -103,6 +109,8 @@ export interface Note { ex: string; text: string }
 export interface ReviewLog { id?: number; date: Day; kind: 'week' | 'block'; accepted: string[]; declined: string[] }
 
 export interface Settings {
+  /** Guided sessions stop at each new exercise so you can watch the demo. */
+  demos?: 'wait' | 'auto'
   id: 'me'
   weight: 'kg' | 'lb'
   distance: 'km' | 'mi'

@@ -93,3 +93,4 @@ details summary { cursor: pointer; color: var(--muted); font-size: 14px; min-hei
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (prefers-reduced-motion: no-preference) { .sheet { animation: up .22s ease-out; } @keyframes up { from { transform: translateY(40px); opacity: 0; } } .bar > i { transition: width .3s; } }
 .grow > .small { display: block; line-height: 1.4; } .t-run > .art, .t-learn > .art, .t-move > .art { opacity: .14; }
+.scroll { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; } .scroll > * { flex: none; }

@@ -15,6 +15,7 @@ import { Art } from '../ui/Art'
 import { Changes, go, Icon, NumInput, plural, Seg, Sheet, useAppState, MI } from '../ui/common'
 import { unlockSound } from '../ui/device'
 import { gameNames } from './Games'
+import { UpgradeCard } from './Plan'
 import type { Routine } from '../types'
 
 export function Today() {
@@ -44,7 +45,7 @@ export function Today() {
   else if (kind === 'gym' && gymDone && !choice) hero = <section className="hero t-gym"><Art t="gym" /><div className="tight"><p className="muted">{gymDone.name}</p><h1>Done. Nice work.</h1></div><p>Next time: {nextRoutine(plan, h).name.toLowerCase()}.</p>{other}</section>
   else if (kind === 'gym') hero = <section className="hero t-gym"><Art t="gym" />
     <div className="tight"><p className="muted">About {day.minutes} min, {plural(day.entries.length, 'exercise')}</p><h1>{routine.name}</h1><p>{routine.focus}</p></div>
-    <ul className="list" style={{ listStyle: 'none', padding: 0, '--line': 'color-mix(in srgb, currentColor 22%, transparent)' } as React.CSSProperties}>{day.entries.map(e => <li key={e.ex} style={{ padding: '4px 0' }}><a href={`#/exercise/${e.ex}`} className="row" style={{ color: 'inherit', textDecoration: 'none', minHeight: 40 }}><span className="grow">{ex(e.ex).name}</span><span className="num">{e.sets.length} × {e.lo === e.hi ? e.hi : `${e.lo}–${e.hi}`}{ex(e.ex).unit === 'time' ? ' s' : ex(e.ex).unit === 'distance' ? ' m' : ''}</span></a></li>)}</ul>
+    <ul className="list" style={{ listStyle: 'none', padding: 0, '--line': 'color-mix(in srgb, currentColor 22%, transparent)' } as React.CSSProperties}>{day.entries.map(e => <li key={e.ex} style={{ padding: '4px 0' }}><a href={`#/exercise/${e.ex}`} className="row" style={{ color: 'inherit', textDecoration: 'none', minHeight: 40 }}><span className="grow">{ex(e.ex).name}{ex(e.ex).part && <span className="small muted">{ex(e.ex).part}</span>}</span><span className="num">{e.sets.length} × {e.lo === e.hi ? e.hi : `${e.lo}–${e.hi}`}{ex(e.ex).unit === 'time' ? ' s' : ex(e.ex).unit === 'distance' ? ' m' : ''}</span></a></li>)}</ul>
     <p className="small">{effortCue[phase(plan, h.today)]}</p>
     <div className="row wrap"><button className="btn" onClick={() => start(routine)}>Start workout</button>{other}</div></section>
   else if (kind === 'run' && runDone && !choice) hero = <section className="hero t-run"><Art t="run" /><div className="tight"><p>{runDone.minutes} min logged</p><h1>{runDone.kind === 'walk' ? 'Walk done.' : 'Run done.'}</h1></div><p>That counts towards your week.</p>{other}</section>
@@ -61,6 +62,7 @@ export function Today() {
     {!c ? <button className="card row" style={{ display: 'flex' }} onClick={() => setSheet('check')}><span className="grow"><h3>How’s the body, honestly?</h3><span className="muted small">15 seconds. Today’s plan adjusts to it.</span></span><span className="btn sm">Check in</span></button>
       : <button className="row between small" style={{ padding: '2px 6px', minHeight: 40 }} onClick={() => setSheet('check')}><span>{c.aches.length ? c.aches.map(a => `${areaNames[a.area]} ${a.level}/10`).join(', ') : 'Nothing aches'}. Energy {c.energy}/5{c.sleep ? `, slept ${c.sleep} h` : ''}</span><u>Edit</u></button>}
 
+    {!active && <UpgradeCard />}
     {hero}
     {!active && kind === 'gym' && !(gymDone && !choice) && day.changes.length > 0 && <section className="card"><h3>What changed today, and why</h3><Changes items={day.changes} />
       {day.changes.some(x => x.id === 'tired') && <button className="btn quiet sm" onClick={() => setIgnore(true)}>I feel fine, keep all sets</button>}{day.changes.some(x => x.id.startsWith('swap')) && <p className="small muted">You can swap any exercise during the workout.</p>}</section>}

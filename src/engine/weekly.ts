@@ -1,6 +1,6 @@
 import { areaNames, ex } from '../data/exercises'
 import { habit, habits } from '../data/habits'
-import { routinesFor } from '../data/programs'
+import { PROGRAM, routinesFor } from '../data/programs'
 import type { Area, Change, History, Plan } from '../types'
 import { acheAverage } from './aches'
 import { blockWeek, estimateMinutes, GYM_LIMIT, phase } from './daily'
@@ -82,7 +82,7 @@ export function weeklyReview(p: Plan, h: History, started: string): Change[] {
       const hits = (d: number) => gymSessions(h).filter(s => within(h, s.date, 21) && weekday(s.date) === d).length
       const drop = [...p.gymDays].sort((a, b) => hits(a) - hits(b) || b - a)
       const keep = p.gymDays.filter(d => !drop.slice(0, p.gymDays.length - 2).includes(d))
-      out.push({ id: 'two-day', title: `Switch to a 2-day gym plan (${keep.map(d => dayNames[d]).join(' and ')})`, reason: `You made ${weeks[2]}, ${weeks[1]} and ${weeks[0]} sessions in the last 3 weeks. Two full-body days cover everything.`, tone: 'info', patch: { gymDays: keep, routines: routinesFor(2) } })
+      out.push({ id: 'two-day', title: `Switch to a 2-day gym plan (${keep.map(d => dayNames[d]).join(' and ')})`, reason: `You made ${weeks[2]}, ${weeks[1]} and ${weeks[0]} sessions in the last 3 weeks. Two full-body days cover everything.`, tone: 'info', patch: { gymDays: keep, routines: routinesFor(2), program: PROGRAM } })
     }
   }
 

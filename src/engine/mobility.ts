@@ -3,10 +3,10 @@ import type { Ache, Area, History, Plan } from '../types'
 import { isAllowed, swapFor, todayCheckin } from './aches'
 
 export interface Step { ex: string; side?: 'Left' | 'Right'; seconds: number; part: string }
-/** Seconds to change position between steps. */
-export const GET_READY = 6
+/** Seconds to get into position: longer when the exercise is new, shorter for another set or side. */
+export const readyFor = (s: { ex: string }[], i: number) => i > 0 && s[i - 1].ex === s[i].ex ? 6 : 12
 const LIMIT = 15 * 60
-export const routineSeconds = (s: Step[]) => s.reduce((n, x) => n + x.seconds + GET_READY, 0)
+export const routineSeconds = (s: Step[]) => s.reduce((n, x, i) => n + x.seconds + readyFor(s, i), 0)
 
 const forArea: Record<Area, string[]> = {
   back: ['knee-to-chest', 'childs-pose'], hip: ['figure-4-stretch', 'adductor-rockback'], knee: ['quad-stretch', 'calf-stretch'],
